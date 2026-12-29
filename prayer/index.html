@@ -41,8 +41,9 @@ button,input,select{font:inherit;color:inherit}button{min-height:44px;min-width:
 #arm{width:100%;margin:0;padding:12px 16px;font-weight:600;background:#ffffff12;color:var(--on);text-align:center;cursor:default}#arm.need{background:#ffe08a;color:#1d1a45;cursor:pointer;font-size:18px;min-height:56px}
 .set input[type=range]{padding:0!important;accent-color:var(--rib)}
 .phone{background:#ffffff12;border-radius:12px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}.phone div{flex:1 1 300px}.phone h2{font-size:20px;margin:0 0 4px}.phone p{margin:0;color:var(--soft)}.phone button{background:var(--rib);color:#1d1a45;font-weight:600;padding:0 18px;min-height:52px}
+#quick{display:flex;gap:8px;margin-top:10px}#quick button{border:1px solid var(--line);padding:0 18px}#quick button[aria-pressed=true]{background:var(--rib);color:#1d1a45;font-weight:600}
 </style></head><body>
-<div class="top"><div><h1>Prayer times and adhan</h1><p id="nextp" role="heading" aria-level="2">Loading prayer times</p><p id="where"></p></div>
+<div class="top"><div><h1>Prayer times and adhan</h1><p id="nextp" role="heading" aria-level="2">Loading prayer times</p><p id="where"></p><div id="quick" hidden><button data-c="Saudi Arabia/Jubail">Jubail</button><button data-c="Saudi Arabia/Dammam">Dammam</button></div></div>
 <div class="date"><time id="clock"></time><b id="ng"></b><span id="nh"></span><span class="ar" id="na" lang="ar" dir="rtl" style="text-align:left"></span></div></div>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#4a3f8f"/><stop offset=".28" stop-color="#e8836b"/><stop offset=".5" stop-color="#5b8fd0"/><stop offset=".73" stop-color="#e8836b"/><stop offset="1" stop-color="#4a3f8f"/></linearGradient></defs></svg>
 <svg id="sky" role="img" aria-label="The sun’s path today with each prayer marked"></svg>
@@ -134,7 +135,7 @@ Pakistan|Karachi|H|Asia/Karachi|Karachi,24.86,67.01;Lahore,31.55,74.34;Islamabad
 Palestine|Egyptian||Asia/Hebron|Jerusalem,31.78,35.22;Gaza,31.50,34.47,Asia/Gaza;Hebron,31.53,35.10
 Philippines|MuslimWorldLeague||Asia/Manila|Manila,14.60,120.98
 Qatar|Qatar||Asia/Qatar|Doha,25.29,51.53
-Saudi Arabia|UmmAlQura||Asia/Riyadh|Riyadh,24.71,46.68;Makkah,21.42,39.83;Madinah,24.47,39.61;Jeddah,21.49,39.19;Dammam,26.43,50.10;Abha,18.22,42.51;Tabuk,28.38,36.57
+Saudi Arabia|UmmAlQura||Asia/Riyadh|Jubail,27.01,49.66;Dammam,26.43,50.10;Riyadh,24.71,46.68;Makkah,21.42,39.83;Madinah,24.47,39.61;Jeddah,21.49,39.19;Abha,18.22,42.51;Tabuk,28.38,36.57
 Senegal|MuslimWorldLeague||Africa/Dakar|Dakar,14.72,-17.47
 Singapore|Singapore||Asia/Singapore|Singapore,1.35,103.82
 Somalia|MuslimWorldLeague||Africa/Mogadishu|Mogadishu,2.05,45.32
@@ -199,7 +200,7 @@ function pray(force){
     two=[...prayers(k,c),...prayers(add(k,1),c)];const nx=two.find(x=>x.id!=='sunrise'&&+x.t>now),tf=t=>t.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',timeZone:c.tz});
     const left=nx?Math.ceil((nx.t-now)/60000):0,h=Math.floor(left/60);
     $('nextp').textContent=nx?`${nx.n} in ${h?h+' h ':''}${left%60} min`:'Prayer times';
-    $('where').textContent=c.n+(c.c?', '+c.c:'')+(P.city?'':' (a guess from your time zone, choose your city below)');
+    $('where').textContent=c.n+(c.c?', '+c.c:'')+(P.city?'':' (a guess from your time zone, please choose your city)');
     $('times').innerHTML=two.slice(0,6).map(x=>`<div class="${nx===x?'next':+x.t<=now?'past':''}"><b>${x.n}<span class="ar" lang="ar">${x.a}</span></b><time>${isNaN(x.t)?'–':tf(x.t)}</time></div>`).join('');table(c,k,tf);
   }
   sun(c,now);
@@ -280,11 +281,13 @@ $('p-method').innerHTML='<option value="auto"></option>'+Object.entries(METH).ma
 $('p-adj').innerHTML=FIVE.map(([k,n])=>`<label>${n}<input type="number" id="p-adj-${k}" min="-60" max="60" step="1"></label>`).join('');
 $('p-who').innerHTML='<div class="trio" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+FIVE.map(([k,n])=>`<label class="ck"><input type="checkbox" id="p-who-${k}">${n}</label>`).join('')+'</div>';
 function form(){
+  $('quick').hidden=zone!=='Asia/Riyadh'&&!/Jubail|Dammam/.test(P.city);for(const b of $('quick').children)b.setAttribute('aria-pressed',P.city===b.dataset.c);
   $('p-city').value=P.city;$('p-own').hidden=P.city!=='own';$('p-lat').value=P.lat??'';$('p-lon').value=P.lon??'';$('p-tz').value=P.tz;
   $('p-method').options[0].textContent='Usual for this country ('+METH[place()?.m||'MuslimWorldLeague']+')';$('p-method').value=P.method;$('p-asr').value=P.asr;
   for(const[k]of FIVE){$('p-adj-'+k).value=P.adj[k];$('p-who-'+k).checked=P.who[k]}
   $('p-before').value=P.before;$('p-sound').checked=P.loud;$('p-vol').value=P.vol;$('p-awake').checked=P.awake;$('p-lock').checked=P.lock;
 }
+$('quick').onclick=v=>{const c=v.target.dataset.c;if(!c||$('pf').disabled)return;$('p-city').value=c;$('p-city').dispatchEvent(new Event('change',{bubbles:true}))};
 let pcol=null,pbusy=false,pdirty=false;
 async function psave(){pdirty=true;if(pbusy||!pcol)return;pbusy=true;try{while(pdirty){pdirty=false;await pcol.doc('prayer').set({...P})}}catch(x){pdirty=true;setTimeout(psave,8000)}pbusy=false}
 $('pf').addEventListener('change',v=>{const i=v.target.id;if(/^p-(file|span)/.test(i))return;

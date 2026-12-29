@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-app="diary"><head><meta charset="utf-8"><title>My daily diary</title>
+<meta name="claude:search" content="A private daily diary and journal. Write one or more entries a day on a ruled page, mark your mood, and look back through a Gregorian or Hijri (Islamic) month calendar coloured by mood, a search box and a list of recent entries. Shows a live clock with the day and both dates, and beeps at a daily reminder time, opening a fresh page while earlier entries stay saved. It saves as you type and counts your writing streak. Looks like a paper notebook on a wine-red cover.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#6d1a2d"><meta name="apple-mobile-web-app-title" content="Diary">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#6d1a2d,#2b0c14);--on:#fff1ee;--soft:#f0c3c4;--line:#ffffff38;--page:light-dark(#fff,#1c1416);--ink:light-dark(#2a1519,#f3e7e4);--dim:light-dark(#74585d,#bda4a5);--rule:light-dark(#ecdcdd,#3a2a2d);--rib:#ffc145}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:24px max(16px,3vw) 48px;display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:20px 32px;align-items:start}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px}
+h1{font:600 26px/1.1 Fraunces,Georgia,serif;margin:0}header p{margin:0;color:var(--soft)}
+.strip{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;border-block:1px solid var(--line);padding:12px 0}
+#clock{font:600 clamp(34px,6vw,48px)/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strip div{flex:1 1 230px}.strip b,.strip span{display:block}.strip span{color:var(--soft)}
+.ar{font-family:"Noto Naskh Arabic","Geeza Pro",serif;font-size:19px;line-height:1.7}.strip .ar{flex:0 1 auto;color:var(--on)}
+#hij{margin:8px 0 0;font-weight:600;padding-right:36px}#harab{margin:0;color:var(--dim)}#ev{display:inline-block;background:var(--rib);color:#2a1519;border-radius:6px;padding:2px 10px;margin:4px 0 0;font-weight:600}#ev:empty{display:none}
+h2{font:600 clamp(26px,3.5vw,38px)/1.05 Fraunces,Georgia,serif;margin:0;padding-right:44px}
+h3{font:600 20px/1.2 Fraunces,Georgia,serif;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;border:0;background:none;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--rib);outline-offset:2px}
+.page{position:relative;background:var(--page);color:var(--ink);border-radius:4px 14px 14px 4px;padding:28px clamp(18px,4vw,44px) 14px;box-shadow:6px 6px 0 #00000038}
+.page::after{content:"";position:absolute;top:-6px;right:30px;width:24px;height:76px;background:var(--rib);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+#ask{margin:10px 0 14px;color:var(--dim);max-width:60ch;padding-right:36px}
+#moods{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#moods button{display:flex;align-items:center;gap:7px;padding:0 12px 0 8px;border:1px solid var(--rule)}
+#moods button[aria-pressed=true]{background:var(--c);color:#2a1519;border-color:var(--c);font-weight:600}
+svg{width:26px;height:26px;flex:none}
+#text{display:block;width:100%;height:max(384px,calc(100vh - 560px));border:0;border-radius:0;outline-offset:6px;resize:vertical;padding:0;background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px) local;line-height:32px;font-size:18px}
+#text::placeholder{color:var(--dim);opacity:1}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:10px;color:var(--dim);font-size:15px}
+#stat{flex:1 1 170px}.foot button{padding:0 10px}.foot button:hover{background:var(--rule)}
+aside{display:grid;gap:22px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0000002e;border-radius:10px;padding:4px;margin-bottom:8px}
+.seg button[aria-pressed=true]{background:var(--on);color:#6d1a2d;font-weight:600}
+.mon div{text-align:center}.mon p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.adj{display:flex;align-items:center;gap:4px;margin-top:10px;color:var(--soft);font-size:15px}.adj span{flex:1}.adj button{border:1px solid var(--line);font-size:20px}.adj output{min-width:62px;text-align:center}
+.mon{display:flex;align-items:center;justify-content:space-between}.mon button{font-size:22px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+#cal span{font-size:13px;color:var(--soft);padding:4px 0}
+#cal button small{display:block;font-size:13px;font-weight:400;opacity:.85}#cal button.ev small{text-decoration:underline 2px var(--rib);text-underline-offset:3px}
+#cal button{line-height:1.15;min-height:48px;min-width:0;padding:0;background:#ffffff12}
+#cal button.has{background:var(--c,#fff1ee);color:#2a1519;font-weight:600}
+#cal button.now{box-shadow:inset 0 0 0 2px var(--rib)}#cal button.on{outline:3px solid #fff;outline-offset:-1px}
+#q{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;background:#0000002e;padding:0 14px;margin:0 0 6px}
+#q::placeholder{color:var(--soft);opacity:1}
+#list button{display:block;width:100%;text-align:start;padding:10px 4px;border-top:1px solid var(--line);border-radius:0}
+#list b{display:block;font-weight:600}#list span{display:block;color:var(--soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list p{color:var(--soft);margin:8px 4px}
+.copy{border:1px solid var(--line);width:100%}
+.rem{display:grid;gap:8px}.rem p{margin:0;color:var(--soft);font-size:15px}.rem div{display:flex;align-items:center;gap:10px}.rem label{display:flex;align-items:center;gap:10px;min-height:44px}.rem [type=checkbox]{width:22px;height:22px;accent-color:var(--rib);margin:0}.rem [type=time]{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;background:#0000002e;padding:0 12px;color-scheme:dark}.rem button,.copy{border:1px solid var(--line);padding:0 14px}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}#tabs button{border:1px solid var(--rule);padding:0 12px;font-size:15px}#tabs button[aria-pressed=true]{background:var(--rule);font-weight:600}#tabs .new{background:#6d1a2d;color:#fff;border-color:#6d1a2d;font-weight:600}
+#text[readonly]{cursor:default}#moods button:disabled[aria-pressed=true]{opacity:1}
+#more{width:100%;border-top:1px solid var(--line);border-radius:0;font-weight:600}
+#bell{position:fixed;z-index:5;left:16px;right:16px;bottom:16px;max-width:560px;margin:auto;background:var(--rib);color:#2a1519;border-radius:12px;padding:12px 18px;box-shadow:0 6px 0 #00000050;display:flex;align-items:center;gap:12px}#bell b{flex:1}#bell button{border:1px solid #2a151966;padding:0 14px}[hidden]{display:none!important}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}#text{height:384px}}
+</style></head><body><main>
+<header><h1>My daily diary</h1><p id="streak">Opening your diary…</p></header>
+<section class="strip" aria-label="Time and date now"><time id="clock"></time><div><b id="ng"></b><span id="nh"></span></div><span class="ar" id="na" lang="ar" dir="rtl"></span></section>
+<section class="page" aria-label="Diary page">
+<h2 id="day"></h2><p id="hij"></p><p id="harab" class="ar" lang="ar" dir="rtl" style="text-align:left"></p><p id="ev"></p><div id="tabs" role="group" aria-label="Entries on this day"></div><p id="ask"></p>
+<div id="moods" role="group" aria-label="Mood"></div>
+<textarea id="text" dir="auto" aria-label="Diary entry" placeholder="Opening your diary…" disabled></textarea>
+<div class="foot"><span id="stat" role="status"></span><button id="today">Today</button><button id="edit" hidden>Edit this entry</button><button id="del">Delete entry</button></div>
+</section>
+<aside>
+<section aria-label="Calendar"><div class="seg" role="group" aria-label="Calendar type"><button id="mg">Gregorian</button><button id="mh">Hijri</button></div><div class="mon"><button id="prev" aria-label="Previous month">‹</button><div><h3 id="month"></h3><p id="month2"></p></div><button id="next" aria-label="Next month">›</button></div><div id="cal"></div><div class="adj"><span>Hijri date adjustment</span><button id="am" aria-label="Hijri one day earlier">−</button><output id="av"></output><button id="ap" aria-label="Hijri one day later">+</button></div></section>
+<section aria-label="Past entries"><input id="q" type="search" placeholder="Search your entries" aria-label="Search your entries"><div id="list"></div><button id="more" hidden>Show more entries</button></section>
+<section class="rem" aria-label="Daily reminder"><h3>Daily reminder</h3><div><label><input type="checkbox" id="ron">Beep at</label><input type="time" id="rt" aria-label="Reminder time"></div><p id="rs">Your current entry is saved and a fresh page opens. It beeps while the diary is open. If it was closed, a fresh page is waiting when you come back.</p><button id="rtest">Test beep</button></section>
+<section class="rem" id="backup" aria-label="Backup"><h3>Backup</h3><p>Entries are saved only on this device, in this browser. Save a backup now and then.</p><button id="bk-save">Save a backup</button><label>Restore a backup <input type="file" id="bk-file" accept=".json,application/json" style="width:100%"></label></section>
+<button class="copy" id="copy">Copy all entries as text</button>
+</aside></main>
+<div id="bell" role="alert" hidden><b id="bt"></b><button id="bx">Dismiss</button></div>
+<script src="../local.js"></script>
+<script>{
+const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const date=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const fmt=(k,o)=>date(k).toLocaleDateString(undefined,o);
+const HM=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab','Shaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah'];
+const HA=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const EV={'1-1':'Islamic new year','1-10':'Day of Ashura','3-12':'Mawlid al-Nabi','7-27':'Isra and Miraj','9-1':'First day of Ramadan','10-1':'Eid al-Fitr','12-9':'Day of Arafah','12-10':'Eid al-Adha'};
+const HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){return null}};
+let adj=Math.max(-2,Math.min(2,parseInt(store('hijri-adjust'))||0)),mode=store('calendar-type')==='h'?'h':'g';
+const add=(k,n)=>{const d=date(k);d.setDate(d.getDate()+n);return key(d)};
+const hij=k=>{const o={};for(const x of HF.formatToParts(date(add(k,adj))))o[x.type]=parseInt(x.value);return{d:o.day,m:o.month,y:o.year}};
+const hs=k=>{const h=hij(k);return `${h.d} ${HM[h.m-1]} ${h.y} AH`};
+const an=n=>String(n).replace(/\d/g,c=>'٠١٢٣٤٥٦٧٨٩'[c]);
+const has=k=>{const h=hij(k);return `${date(k).toLocaleDateString('ar',{weekday:'long'})} ${an(h.d)} ${HA[h.m-1]} ${an(h.y)} هـ`};
+const ev=k=>{const h=hij(k);return EV[h.m+'-'+h.d]||''};
+const long=k=>fmt(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+hs(k);
+function monthKeys(){let k=key(view);const id=x=>mode==='h'?hij(x).m:date(x).getMonth(),m=id(k);while(id(add(k,-1))===m)k=add(k,-1);const a=[];while(id(k)===m){a.push(k);k=add(k,1)}return a}
+const MOODS=[['Great','#ffc145',6],['Good','#ffa38f',3],['Okay','#e6d3cf',0],['Low','#a9bfe8',-3],['Rough','#b79be0',-6]];
+const ASKS=['What made you smile today?','What do you want to remember about today?','What was harder than you expected?','Who did you enjoy talking to?','What are you grateful for right now?','What did you learn today?','What would you do differently?','What are you looking forward to?','What took most of your energy?','What small thing went well?','How does your body feel tonight?','What have you been putting off?','What surprised you today?','What do you need more of tomorrow?'];
+const ID=/^\d{4}-\d\d-\d\d(_[a-z0-9]+)?$/,dayOf=id=>id.slice(0,10),fresh=d=>d+'_'+Date.now().toString(36);
+let today=key(new Date()),cur=fresh(today),lock=false,view=date(today),saved={},pend={},ready=false,col=null,busy=false,undo=null,retry=0,note='',shown=8,typed=0,resumed=false;
+const get=k=>pend[k]||saved[k]||{text:'',mood:null,created:null};
+const full=e=>!!(e.text.trim()||e.mood!=null);
+const stamp=k=>{const e=get(k);return e.created||e.updated||''};
+const ids=()=>[...new Set([...Object.keys(saved),...Object.keys(pend)])].filter(k=>full(get(k))).sort((a,b)=>(dayOf(b)+stamp(b)).localeCompare(dayOf(a)+stamp(a)));
+const clockOf=k=>{const d=new Date(stamp(k)||NaN);return !isNaN(d)&&key(d)===dayOf(k)?d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):''};
+$('moods').innerHTML=MOODS.map(([n,c,s],i)=>`<button data-m="${i}" style="--c:${c}" disabled><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="${c}"/><circle cx="9" cy="10.5" r="1.6" fill="#2a1519"/><circle cx="17" cy="10.5" r="1.6" fill="#2a1519"/><path d="M8 ${17-s/3}Q13 ${17+s*.8} 18 ${17-s/3}" fill="none" stroke="#2a1519" stroke-width="1.8" stroke-linecap="round"/></svg>${n}</button>`).join('');
+const at=u=>{const d=new Date(u||NaN);return isNaN(d)?'':' '+(key(d)===dayOf(cur)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+', ')+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+function status(){
+  const e=get(cur),n=(e.text.match(/\S+/g)||[]).length;
+  $('stat').textContent=note||(!ready?'':Object.keys(pend).length?'Saving…':full(e)?`Saved${at(e.updated)} · ${n} ${n===1?'word':'words'}`:'Saves as you type');
+  $('del').textContent=undo&&undo.k===cur?'Undo delete':'Delete entry';
+  $('del').disabled=!ready||!(full(e)||undo&&undo.k===cur);$('edit').hidden=!lock;
+  $('today').disabled=dayOf(cur)===today;
+}
+// never redraw buttons between press and release, or the click is lost
+let down=false,late=false;
+document.addEventListener('pointerdown',()=>{down=true},true);
+for(const x of['pointerup','pointercancel'])document.addEventListener(x,()=>setTimeout(()=>{down=false;if(late){late=false;side();tabs()}}),true);
+function side(){
+  if(down){late=true;return}
+  const all=ids(),by={};for(const k of all)(by[dayOf(k)]??=[]).push(k);const cd=dayOf(cur);
+  const ks=monthKeys(),a=ks[0],z=ks[ks.length-1],ha=hij(a),hz=hij(z),H=mode==='h';
+  const gm=k=>fmt(k,{month:'long',year:'numeric'}),hm=h=>HM[h.m-1]+' '+h.y;
+  const gr=gm(a)===gm(z)?gm(a):(a.slice(0,4)===z.slice(0,4)?fmt(a,{month:'long'}):gm(a))+' – '+gm(z);
+  const hr=ha.m===hz.m?hm(ha):(ha.y===hz.y?HM[ha.m-1]:hm(ha))+' – '+hm(hz);
+  $('month').textContent=H?hr:gr;$('month2').textContent=H?gr:hr;
+  $('mg').setAttribute('aria-pressed',!H);$('mh').setAttribute('aria-pressed',H);
+  $('av').textContent=adj?`${adj>0?'+':'−'}${Math.abs(adj)} ${Math.abs(adj)===1?'day':'days'}`:'None';$('am').disabled=adj<=-2;$('ap').disabled=adj>=2;
+  $('cal').innerHTML=[0,1,2,3,4,5,6].map(i=>`<span>${new Date(2024,0,1+i).toLocaleDateString(undefined,{weekday:'short'}).slice(0,3)}</span>`).join('')+'<i></i>'.repeat((date(a).getDay()+6)%7)+
+  ks.map(k=>{const es=by[k]||[],h=es.length,md=MOODS[get(es.find(x=>get(x).mood!=null)||'').mood],hd=hij(k).d,gd=date(k).getDate(),v=ev(k);
+    return `<button data-k="${k}" class="${h?'has ':''}${v?'ev ':''}${k===today?'now ':''}${k===cd?'on':''}" ${md?`style="--c:${md[1]}"`:''} ${k>today?'disabled':''} title="${v}" aria-label="${fmt(k,{day:'numeric',month:'long'})}, ${hs(k)}${v?', '+v:''}${h?`, ${h} ${h===1?'entry':'entries'}`:''}${md?', '+md[0]:''}">${H?hd:gd}<small>${H?gd:hd}</small></button>`}).join('');
+  $('next').disabled=z>=today;
+  const q=$('q').value.trim().toLowerCase();
+  const found=q?all.filter(k=>{const d=dayOf(k);return(get(k).text+' '+long(d)+' '+has(d)+' '+ev(d)).toLowerCase().includes(q)}):all,hit=found.slice(0,shown);
+  $('more').hidden=found.length<=shown;
+  $('list').replaceChildren(...hit.map(k=>{const b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('span'),x=get(k).text.replace(/\s+/g,' ').trim(),d=dayOf(k),c=clockOf(k);
+    b.dataset.id=k;t.textContent=fmt(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(c?', '+c:'')+' · '+hs(d);s.dir='auto';
+    const at=q?x.toLowerCase().indexOf(q):0;s.textContent=x?(at>20?'…'+x.slice(at-15):x).slice(0,140):MOODS[get(k).mood]?.[0]||'';b.append(t,s);return b}));
+  if(!hit.length&&ready){const p=document.createElement('p');p.textContent=q?'No entries match that search.':'Your entries will be listed here once you write one.';$('list').append(p)}
+  $('copy').disabled=!all.length;
+  if(ready){const set=new Set(all.map(dayOf)),d=date(today);if(!set.has(today))d.setDate(d.getDate()-1);let n=0;while(set.has(key(d))){n++;d.setDate(d.getDate()-1)}
+    $('streak').textContent=n?`${n} ${n===1?'day':'days'} in a row${set.has(today)?'':', today’s page is waiting'}`:'Today’s page is waiting'}
+}
+function page(){
+  const e=get(cur),d=dayOf(cur);
+  $('day').textContent=fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('hij').textContent=hs(d);$('harab').textContent=has(d);$('ev').textContent=ev(d);
+  $('ask').textContent=ASKS[Math.round(date(d)/864e5)%ASKS.length];$('ask').hidden=lock;
+  if($('text').value!==e.text)$('text').value=e.text;
+  $('text').disabled=!ready;$('text').readOnly=lock;if(ready)$('text').placeholder='Start writing…';
+  document.querySelectorAll('#moods button').forEach((b,i)=>{b.disabled=!ready||lock;b.setAttribute('aria-pressed',e.mood===i)});
+  tabs();status();
+}
+function tabs(){
+  if(down){late=true;return}
+  const d=dayOf(cur),l=ids().filter(k=>dayOf(k)===d).reverse(),blank=!full(get(cur));
+  const h=l.map((k,i)=>`<button data-id="${k}" aria-pressed="${k===cur}">${clockOf(k)||'Entry '+(i+1)}</button>`).join('')+(blank?'<button aria-pressed="true" disabled>New entry</button>':`<button class="new" id="new" ${ready?'':'disabled'}>+ New entry</button>`);
+  if($('tabs').innerHTML!==h)$('tabs').innerHTML=h;
+}
+function open(k,l){cur=k;lock=l;view=date(dayOf(k));undo=null;page();side();flush()}
+// a day opens on its latest entry, protected until Edit is pressed; an empty day opens a new page
+function go(d){if(d>today)return;const l=ids().find(k=>dayOf(k)===d);l?open(l,true):open(fresh(d),false)}
+const newPage=d=>open(fresh(d),false);
+let timer;
+function put(k,e,wait){pend[k]={text:e.text,mood:e.mood,created:e.created||get(k).created||get(k).updated||new Date().toISOString()};note='';clearTimeout(timer);timer=setTimeout(flush,wait);status()}
+async function flush(){
+  clearTimeout(timer);if(busy||!col||!ready||!Object.keys(pend).length)return;busy=true;
+  try{for(let k;k=Object.keys(pend)[0];){const e=pend[k];
+      if(full(e)){e.updated=new Date().toISOString();await col.doc(k).set({text:e.text,mood:e.mood,created:e.created||null,updated:e.updated})}
+      else if(saved[k])await col.doc(k).delete();
+      if(full(e))saved[k]=e;else delete saved[k];
+      if(pend[k]===e)delete pend[k]}
+    note='';retry=0}
+  catch(x){note='Not saved yet. Keep this page open, trying again…';retry=Math.min(retry+1,5);timer=setTimeout(flush,2000*2**retry)}
+  busy=false;status();side();
+}
+$('text').oninput=()=>{if(lock)return;typed=Date.now();quiet();undo=null;put(cur,{text:$('text').value,mood:get(cur).mood},700);tabs()};
+$('text').onblur=flush;
+$('moods').onclick=v=>{const b=v.target.closest('button');if(!b||lock)return;const m=+b.dataset.m,e=get(cur);undo=null;put(cur,{text:e.text,mood:e.mood===m?null:m},0);page();side()};
+$('cal').onclick=v=>{const b=v.target.closest('[data-k]');if(b)go(b.dataset.k)};
+$('list').onclick=v=>{const b=v.target.closest('[data-id]');if(b){open(b.dataset.id,true);if(innerWidth<=820)document.querySelector('.page').scrollIntoView()}};
+$('tabs').onclick=v=>{const b=v.target.closest('button');if(!b)return;if(b.id==='new'){newPage(dayOf(cur));$('text').focus()}else if(b.dataset.id&&b.dataset.id!==cur)open(b.dataset.id,true)};
+$('edit').onclick=()=>{lock=false;page();$('text').focus()};
+$('more').onclick=()=>{shown+=20;side()};
+$('prev').onclick=()=>{view=date(add(monthKeys()[0],-1));side()};
+$('next').onclick=()=>{view=date(add(monthKeys().pop(),1));side()};
+const setMode=m=>{const ks=monthKeys();if(ks.includes(dayOf(cur)))view=date(dayOf(cur));mode=m;store('calendar-type',m);side()};$('mg').onclick=()=>setMode('g');$('mh').onclick=()=>setMode('h');
+const setAdj=n=>{adj=n;store('hijri-adjust',n);page();side();clock()};$('am').onclick=()=>setAdj(adj-1);$('ap').onclick=()=>setAdj(adj+1);
+$('today').onclick=()=>go(today);$('q').oninput=()=>{shown=8;side()};
+$('del').onclick=()=>{if(undo&&undo.k===cur){put(cur,undo.e,0);undo=null}else{undo={k:cur,e:get(cur)};put(cur,{text:'',mood:null},0)}page();side()};
+$('copy').onclick=async()=>{const t=ids().reverse().map(k=>long(dayOf(k))+(clockOf(k)?', '+clockOf(k):'')+(MOODS[get(k).mood]?`\nMood: ${MOODS[get(k).mood][0]}`:'')+'\n\n'+get(k).text).join('\n\n----\n\n');
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(x){$('copy').textContent='Copying was blocked'}setTimeout(()=>$('copy').textContent='Copy all entries as text',2500)};
+// ---- Reminder: beeps here, keeps the entry, opens a fresh page ----
+const cleanR=o=>({on:o?.on!==false,time:/^\d\d:\d\d$/.test(o?.time)?o.time:'21:00'});
+let R=cleanR({time:store('diary-reminder')}),rcol=null,rok=false,rbusy=false,rdirty=false,ac=null;
+const due=()=>{const[h,m]=R.time.split(':'),d=new Date();return d.getHours()*60+d.getMinutes()>=h*60+ +m};
+const rform=()=>{$('ron').checked=R.on;$('rt').value=R.time;$('ron').disabled=$('rt').disabled=!rok};
+async function rsave(){rdirty=true;if(rbusy||!rcol)return;rbusy=true;try{while(rdirty){rdirty=false;await rcol.doc('reminder').set({...R})}}catch(x){rdirty=true;setTimeout(rsave,8000)}rbusy=false}
+$('ron').onchange=$('rt').onchange=()=>{if(!$('rt').value)return;R=cleanR({on:$('ron').checked,time:$('rt').value});store('diary-reminder',R.time);wake();
+  store('diary-rang',due()?today:'-');rsave()};
+const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(x){}};
+document.addEventListener('pointerdown',wake);document.addEventListener('keydown',wake);
+async function beep(){wake();if(!ac)return;if(ac.state!=='running')await Promise.race([ac.resume().catch(()=>{}),new Promise(y=>setTimeout(y,600))]);if(ac.state!=='running')return;
+  for(let i=0;i<9;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22+Math.floor(i/3)*.5;o.frequency.value=880;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.01);g.gain.setValueAtTime(.3,t+.12);g.gain.linearRampToValueAtTime(0,t+.15);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.16)}}
+const quiet=()=>{if(!$('bell').hidden){$('bell').hidden=true;document.title='My daily diary'}};
+$('bx').onclick=quiet;$('rtest').onclick=beep;
+function remind(){
+  if(!rok||!ready||!R.on)return;
+  const rang=store('diary-rang')||rangMem;if(!rang){mark(due()?today:'-');return}
+  if(rang===today||!due()||Date.now()-typed<5000)return;
+  mark(today);const kept=full(get(cur))&&!lock;newPage(today);beep();
+  $('bt').textContent='Time to write in your diary.'+(kept?' Your last entry is saved.':'');$('bell').hidden=false;document.title='Time to write · My daily diary';
+}
+let rangMem='';const mark=v=>{rangMem=v;store('diary-rang',v)};
+async function rstart(db,id){try{if(db&&id){const c=db.collection('data/users/'+id+'/lists/settings'),x=await c.doc('reminder').get();if(x.exists)R=cleanR(x.data());rcol=c}}catch(x){}rok=true;rform()}
+rform();
+function tick(){const n=key(new Date());if(n!==today){const was=today;today=n;if(dayOf(cur)===was&&!full(get(cur)))newPage(n);else{side();status()}}remind()}
+function clock(){tick();$('clock').textContent=new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',second:'2-digit'});
+  $('ng').textContent=fmt(today,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('nh').textContent=hs(today)+(ev(today)?' · '+ev(today):'');$('na').textContent=has(today)}
+setInterval(clock,1000);clock();
+document.addEventListener('visibilitychange',()=>document.hidden?flush():tick());
+function take(s){
+  const first=!s.metadata?.fromCache&&!ready;if(first){ready=true;note=''}
+  const n={};s.docs.forEach(d=>{const v=d.data();if(ID.test(d.id))n[d.id]={text:String(v.text??''),mood:MOODS[v.mood]?v.mood:null,created:typeof v.created==='string'?v.created:null,updated:typeof v.updated==='string'?v.updated:null}});
+  saved=n;
+  // carry on with an entry left in the last 30 minutes, otherwise start a new page
+  if(first&&!resumed){const l=ids().find(k=>dayOf(k)===today);if(l&&Date.now()-new Date(get(l).updated||0)<18e5)cur=l}
+  page();side();if(Object.keys(pend).length)flush();
+}
+async function start(d){
+  if(ID.test(d?.cur)&&dayOf(d.cur)<=today){cur=d.cur;lock=!!d.lock;view=date(dayOf(cur));resumed=true}if(d?.pend)pend=d.pend;
+  page();side();
+  const slow=setTimeout(()=>{if(!ready){note='Still connecting to your saved entries…';status()}},10000);
+  const fail=t=>{clearTimeout(slow);note=t;$('streak').textContent='';if(!ready)$('text').placeholder='Your diary could not be opened.';status()};
+  try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=user&&await user.id();
+    rstart(db,id);if(!db||!id)return fail('Sign in to Claude and reopen this page to write.');
+    col=db.collection('data/users/'+id);
+    col.onSnapshot(take,()=>fail('Lost the connection to your entries. Reopen this page.'));
+    const s=await col.get();if(!ready)take(s);
+  }catch(x){fail('Your entries could not be loaded. Reopen this page to try again.')}
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({cur,pend,lock}));
+if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+}</script></body></html>

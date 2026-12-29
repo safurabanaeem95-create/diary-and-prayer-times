@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" data-app="prayer"><head><meta charset="utf-8"><title>Prayer times and adhan</title>
+<meta name="claude:search" content="Daily Muslim prayer times (salah, namaz) for a chosen city, with a countdown to the next prayer, a picture of the sun moving across the day, and a 30-day timetable with Hijri dates. Set a loud full-screen adhan alarm with your own recording, or save a calendar file of prayer alarms. Indigo dusk sky with peach and gold.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#262357"><meta name="apple-mobile-web-app-title" content="Prayer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#262357;--on:#fff4ec;--soft:#cfc8ec;--line:#ffffff38;--rib:#ffb27d;--page:#262357;--ink:#fff4ec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main,.top{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}main{padding-block:18px 56px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+.top{padding-block:22px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 32px}
+h1{font:500 16px/1.4 Figtree,sans-serif;color:var(--soft);margin:0}h2{font:600 24px/1.2 Fraunces,Georgia,serif;margin:0 0 10px}
+#nextp{font:600 clamp(32px,6vw,52px)/1.05 Fraunces,Georgia,serif;margin:0}#where{color:var(--soft);margin:6px 0 0}
+.date b,.date span{display:block}.date span{color:var(--soft)}#clock{font:600 26px/1.2 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.ar{font-family:"Noto Naskh Arabic","Geeza Pro",serif;font-size:19px;line-height:1.7}
+#sky{display:block;width:100%;height:clamp(230px,34vw,340px)}#sky text{fill:#fff;font:600 15px Figtree,sans-serif;paint-order:stroke;stroke:#262357;stroke-width:4px}
+button,input,select{font:inherit;color:inherit}button{min-height:44px;min-width:44px;border:0;background:none;border-radius:8px;cursor:pointer}
+:focus-visible{outline:3px solid var(--rib);outline-offset:2px}
+#times{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#times div{background:#ffffff12;border-radius:8px;padding:10px 12px}#times div.next{background:var(--rib);color:#1d1a45}#times div.past{opacity:.72}
+#times b{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;font-weight:600}#times .ar{font-size:17px;font-weight:500}
+#times time{font:600 24px/1.2 Fraunces,Georgia,serif;white-space:nowrap}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;background:#0000002e;border-radius:12px;padding:18px clamp(14px,2vw,24px);border:0;margin:0}
+.set input,.set select{color-scheme:dark}.set h4{font:600 18px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}.set p{margin:8px 0;color:var(--soft);font-size:15px}
+.set label{display:block;margin:0 0 10px;font-size:15px}.set select,.set input:not([type=checkbox]){display:block;width:100%;height:44px;margin-top:3px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px}
+.set select option,.set optgroup{background:var(--page);color:var(--ink)}
+.set .ck{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}.ck input{width:22px;height:22px;accent-color:var(--rib);flex:none}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+.set button{border:1px solid var(--line);padding:0 14px;margin:0 6px 6px 0}.set button.go{background:var(--rib);color:#1d1a45;font-weight:600;border:0}
+.set input[type=file]{height:auto!important;padding:9px!important;font-size:14px!important}
+#bell{position:fixed;z-index:5;left:16px;right:16px;bottom:16px;max-width:560px;margin:auto;background:var(--rib);color:#1d1a45;border-radius:12px;padding:14px 18px;box-shadow:0 6px 0 #00000050;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}#bell[hidden],[hidden]{display:none!important}
+#bell b{flex:1 1 200px;font-size:18px}#bell button{border:1px solid #1d1a4566;padding:0 14px}
+@media(max-width:900px){.set{grid-template-columns:minmax(0,1fr)}#times{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 10px;text-align:start;border-top:1px solid var(--line);white-space:nowrap}thead th{border:0;color:var(--soft);font-weight:500}tbody th{font-weight:600}small{display:block;font-size:14px;font-weight:400;color:var(--soft)}tr.on{background:var(--rib);color:#1d1a45}tr.on small{color:#1d1a45}
+@media(max-width:480px){#times div{padding:8px}#times time{font-size:19px}}
+@media(max-width:700px){.name{position:sticky;inset-inline-start:0;background:var(--bg);white-space:normal;min-width:118px}tr.on .name{background:var(--rib)}}
+#bell.big{inset:0;max-width:none;border-radius:0;box-shadow:none;flex-direction:column;justify-content:center;text-align:center;gap:20px;padding:24px;animation:fl 1s steps(2,jump-none) infinite}
+#bell.big b{flex:none;font:600 clamp(40px,10vw,96px)/1.1 Fraunces,"Noto Naskh Arabic",Georgia,serif}#bell.big button{min-height:72px;min-width:min(320px,80vw);font-size:24px;font-weight:600;background:#1d1a45;color:#fff;border:0}
+@keyframes fl{from{background:#ffb27d}to{background:#ffe08a}}@media(prefers-reduced-motion:reduce){#bell.big{animation:none}}
+#arm{width:100%;margin:0;padding:12px 16px;font-weight:600;background:#ffffff12;color:var(--on);text-align:center;cursor:default}#arm.need{background:#ffe08a;color:#1d1a45;cursor:pointer;font-size:18px;min-height:56px}
+.set input[type=range]{padding:0!important;accent-color:var(--rib)}
+.phone{background:#ffffff12;border-radius:12px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}.phone div{flex:1 1 300px}.phone h2{font-size:20px;margin:0 0 4px}.phone p{margin:0;color:var(--soft)}.phone button{background:var(--rib);color:#1d1a45;font-weight:600;padding:0 18px;min-height:52px}
+</style></head><body>
+<div class="top"><div><h1>Prayer times and adhan</h1><p id="nextp" role="heading" aria-level="2">Loading prayer times</p><p id="where"></p></div>
+<div class="date"><time id="clock"></time><b id="ng"></b><span id="nh"></span><span class="ar" id="na" lang="ar" dir="rtl" style="text-align:left"></span></div></div>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#4a3f8f"/><stop offset=".28" stop-color="#e8836b"/><stop offset=".5" stop-color="#5b8fd0"/><stop offset=".73" stop-color="#e8836b"/><stop offset="1" stop-color="#4a3f8f"/></linearGradient></defs></svg>
+<svg id="sky" role="img" aria-label="The sun’s path today with each prayer marked"></svg>
+<main><button id="arm"></button>
+<section class="phone"><div><h2>Beep when this app is closed</h2><p id="ph" role="status">Adds each prayer to your phone’s calendar, which beeps even when this app is closed or the phone is locked.</p></div><button id="p-ics2">Add beeps to my phone</button></section><div id="times"></div>
+<section><h2>City, adhan and reminders</h2><fieldset class="set" id="pf" disabled>
+<div><h4>Your prayer times</h4>
+<label>City<select id="p-city"></select></label>
+<div id="p-own" hidden><div class="trio"><label>Latitude<input id="p-lat" type="number" step="any" min="-90" max="90"></label><label>Longitude<input id="p-lon" type="number" step="any" min="-180" max="180"></label><label>Time zone<input id="p-tz" placeholder="Asia/Muscat"></label></div></div>
+<label>Calculation method<select id="p-method"></select></label>
+<label>Asr time<select id="p-asr"><option value="auto">Usual for this country</option><option value="shafi">Standard (Shafi, Maliki, Hanbali)</option><option value="hanafi">Later (Hanafi)</option></select></label>
+<p>Match your mosque by adding or removing minutes:</p><div class="trio" id="p-adj"></div></div>
+<div><h4>While this page is open</h4>
+<div id="p-who"></div>
+<label>Early reminder<select id="p-before"><option value="0">None, only at prayer time</option><option value="5">5 minutes before</option><option value="10">10 minutes before</option><option value="15">15 minutes before</option><option value="30">30 minutes before</option></select></label>
+<label class="ck"><input type="checkbox" id="p-sound">Play loud sound at prayer time</label>
+<label>Volume<input type="range" id="p-vol" min="10" max="100" step="10"></label>
+<label class="ck"><input type="checkbox" id="p-lock">Try to keep working when the phone is locked (uses more battery)</label>
+<label class="ck"><input type="checkbox" id="p-awake">Keep the screen on while this page is open</label><p id="p-aw" hidden></p>
+<label>Your adhan recording<input type="file" id="p-file" accept="audio/*"></label>
+<label>Separate Fajr adhan (optional)<input type="file" id="p-filef" accept="audio/*"></label>
+<p id="p-fs"></p><button class="go" id="p-test">Test the alarm</button><button id="p-rm">Remove recordings</button></div>
+<div><h4>When this page is closed</h4>
+<p>Add the prayer times to your phone or computer calendar, and it will alert you at each one with its own sound.</p>
+<label>How far ahead<select id="p-span"><option value="30">30 days</option><option value="90" selected>3 months</option><option value="365">12 months</option></select></label>
+<button class="go" id="p-ics">Save calendar file</button><p id="p-is" role="status"></p>
+<p>Open the file on your phone and add all events, then check that alerts are on for that calendar. If you change city or settings, delete the old events and save a new file.</p></div>
+</fieldset></section>
+<section><h2>Next 30 days</h2><div class="scroll"><table><thead><tr><th class="name">Date</th><th>Fajr</th><th>Sunrise</th><th>Dhuhr</th><th>Asr</th><th>Maghrib</th><th>Isha</th></tr></thead><tbody id="rows"></tbody></table></div></section></main>
+<div id="bell" role="alert" hidden><b id="bt"></b><button id="bp">Play sound</button><button id="bx">Stop</button></div>
+<script src="adhan.umd.min.js"></script>
+<script src="../local.js"></script>
+<script>{
+const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const date=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const fmt=(k,o)=>date(k).toLocaleDateString(undefined,o);
+let today=key(new Date());
+const HM=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab','Shaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah'];
+const HA=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const EV={'1-1':'Islamic new year','1-10':'Day of Ashura','3-12':'Mawlid al-Nabi','7-27':'Isra and Miraj','9-1':'First day of Ramadan','10-1':'Eid al-Fitr','12-9':'Day of Arafah','12-10':'Eid al-Adha'};
+const HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){return null}};
+let adj=Math.max(-2,Math.min(2,parseInt(store('hijri-adjust'))||0));
+const add=(k,n)=>{const d=date(k);d.setDate(d.getDate()+n);return key(d)};
+const hij=k=>{const o={};for(const x of HF.formatToParts(date(add(k,adj))))o[x.type]=parseInt(x.value);return{d:o.day,m:o.month,y:o.year}};
+const hs=k=>{const h=hij(k);return `${h.d} ${HM[h.m-1]} ${h.y} AH`};
+const an=n=>String(n).replace(/\d/g,c=>'٠١٢٣٤٥٦٧٨٩'[c]);
+const has=k=>{const h=hij(k);return `${date(k).toLocaleDateString('ar',{weekday:'long'})} ${an(h.d)} ${HA[h.m-1]} ${an(h.y)} هـ`};
+const ev=k=>{const h=hij(k);return EV[h.m+'-'+h.d]||''};
+const long=k=>fmt(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+hs(k);
+function clock(){today=key(new Date());$('clock').textContent=new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',second:'2-digit'});
+  $('ng').textContent=fmt(today,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('nh').textContent=hs(today)+(ev(today)?' · '+ev(today):'');$('na').textContent=has(today)}
+
+// ---- Prayer times ----
+// country | method | H = Hanafi Asr | time zone | city,lat,lon[,time zone];...
+const PLACES=`Afghanistan|Karachi|H|Asia/Kabul|Kabul,34.53,69.17
+Algeria|MuslimWorldLeague||Africa/Algiers|Algiers,36.75,3.06;Oran,35.70,-0.63
+Australia|MuslimWorldLeague||Australia/Sydney|Sydney,-33.87,151.21;Melbourne,-37.81,144.96,Australia/Melbourne;Perth,-31.95,115.86,Australia/Perth
+Bahrain|UmmAlQura||Asia/Bahrain|Manama,26.23,50.59
+Bangladesh|Karachi|H|Asia/Dhaka|Dhaka,23.81,90.41;Chittagong,22.36,91.78
+Belgium|MuslimWorldLeague||Europe/Brussels|Brussels,50.85,4.35
+Bosnia and Herzegovina|MuslimWorldLeague||Europe/Sarajevo|Sarajevo,43.86,18.41
+Brunei|Singapore||Asia/Brunei|Bandar Seri Begawan,4.89,114.94
+Canada|NorthAmerica||America/Toronto|Toronto,43.65,-79.38;Montreal,45.50,-73.57;Calgary,51.05,-114.07,America/Edmonton;Vancouver,49.28,-123.12,America/Vancouver
+Egypt|Egyptian||Africa/Cairo|Cairo,30.04,31.24;Alexandria,31.20,29.92
+Ethiopia|MuslimWorldLeague||Africa/Addis_Ababa|Addis Ababa,9.03,38.74
+France|MuslimWorldLeague||Europe/Paris|Paris,48.86,2.35;Marseille,43.30,5.37;Lyon,45.76,4.84
+Germany|MuslimWorldLeague||Europe/Berlin|Berlin,52.52,13.40;Cologne,50.94,6.96;Frankfurt,50.11,8.68;Munich,48.14,11.58
+India|Karachi|H|Asia/Kolkata|Delhi,28.61,77.21;Mumbai,19.08,72.88;Hyderabad,17.39,78.49;Bengaluru,12.97,77.59;Kolkata,22.57,88.36;Lucknow,26.85,80.95;Chennai,13.08,80.27;Kochi,9.93,76.27;Srinagar,34.08,74.80
+Indonesia|Singapore||Asia/Jakarta|Jakarta,-6.21,106.85;Bandung,-6.92,107.61;Surabaya,-7.26,112.75;Medan,3.60,98.67;Makassar,-5.15,119.43,Asia/Makassar
+Iran|Tehran||Asia/Tehran|Tehran,35.69,51.39;Mashhad,36.30,59.61
+Iraq|MuslimWorldLeague||Asia/Baghdad|Baghdad,33.31,44.37;Basra,30.51,47.78;Erbil,36.19,44.01
+Italy|MuslimWorldLeague||Europe/Rome|Rome,41.90,12.50;Milan,45.46,9.19
+Japan|MuslimWorldLeague||Asia/Tokyo|Tokyo,35.68,139.69
+Jordan|MuslimWorldLeague||Asia/Amman|Amman,31.95,35.93
+Kenya|MuslimWorldLeague||Africa/Nairobi|Nairobi,-1.29,36.82;Mombasa,-4.04,39.67
+Kuwait|Kuwait||Asia/Kuwait|Kuwait City,29.38,47.99
+Lebanon|Egyptian||Asia/Beirut|Beirut,33.89,35.50
+Libya|Egyptian||Africa/Tripoli|Tripoli,32.89,13.19;Benghazi,32.12,20.07
+Malaysia|Karachi||Asia/Kuala_Lumpur|Kuala Lumpur,3.14,101.69;Penang,5.41,100.33;Johor Bahru,1.49,103.74
+Maldives|Karachi||Indian/Maldives|Male,4.18,73.51
+Morocco|MuslimWorldLeague||Africa/Casablanca|Casablanca,33.57,-7.59;Rabat,34.02,-6.84;Marrakesh,31.63,-7.98
+Netherlands|MuslimWorldLeague||Europe/Amsterdam|Amsterdam,52.37,4.90;Rotterdam,51.92,4.48
+Nigeria|MuslimWorldLeague||Africa/Lagos|Lagos,6.52,3.38;Abuja,9.06,7.49;Kano,12.00,8.52
+Norway|MuslimWorldLeague||Europe/Oslo|Oslo,59.91,10.75
+Oman|Karachi||Asia/Muscat|Muscat,23.59,58.41;Seeb,23.67,58.19;Sohar,24.34,56.71;Nizwa,22.93,57.53;Sur,22.57,59.53;Ibri,23.23,56.52;Salalah,17.02,54.09;Khasab,26.18,56.25
+Pakistan|Karachi|H|Asia/Karachi|Karachi,24.86,67.01;Lahore,31.55,74.34;Islamabad,33.68,73.05;Peshawar,34.02,71.52;Faisalabad,31.42,73.08;Multan,30.16,71.52;Quetta,30.18,66.98
+Palestine|Egyptian||Asia/Hebron|Jerusalem,31.78,35.22;Gaza,31.50,34.47,Asia/Gaza;Hebron,31.53,35.10
+Philippines|MuslimWorldLeague||Asia/Manila|Manila,14.60,120.98
+Qatar|Qatar||Asia/Qatar|Doha,25.29,51.53
+Saudi Arabia|UmmAlQura||Asia/Riyadh|Riyadh,24.71,46.68;Makkah,21.42,39.83;Madinah,24.47,39.61;Jeddah,21.49,39.19;Dammam,26.43,50.10;Abha,18.22,42.51;Tabuk,28.38,36.57
+Senegal|MuslimWorldLeague||Africa/Dakar|Dakar,14.72,-17.47
+Singapore|Singapore||Asia/Singapore|Singapore,1.35,103.82
+Somalia|MuslimWorldLeague||Africa/Mogadishu|Mogadishu,2.05,45.32
+South Africa|MuslimWorldLeague||Africa/Johannesburg|Johannesburg,-26.20,28.05;Cape Town,-33.92,18.42;Durban,-29.86,31.02
+Spain|MuslimWorldLeague||Europe/Madrid|Madrid,40.42,-3.70;Barcelona,41.39,2.17
+Sri Lanka|Karachi||Asia/Colombo|Colombo,6.93,79.86
+Sudan|Egyptian||Africa/Khartoum|Khartoum,15.50,32.56
+Sweden|MuslimWorldLeague||Europe/Stockholm|Stockholm,59.33,18.07;Malmo,55.60,13.00
+Syria|Egyptian||Asia/Damascus|Damascus,33.51,36.29;Aleppo,36.20,37.13
+Tanzania|MuslimWorldLeague||Africa/Dar_es_Salaam|Dar es Salaam,-6.79,39.21;Zanzibar,-6.17,39.20
+Tunisia|MuslimWorldLeague||Africa/Tunis|Tunis,36.81,10.18
+Turkey|Turkey||Europe/Istanbul|Istanbul,41.01,28.98;Ankara,39.93,32.86;Izmir,38.42,27.14
+United Arab Emirates|Dubai||Asia/Dubai|Dubai,25.20,55.27;Abu Dhabi,24.45,54.38;Sharjah,25.35,55.42;Al Ain,24.21,55.74;Ras Al Khaimah,25.79,55.94;Fujairah,25.13,56.33
+United Kingdom|MoonsightingCommittee||Europe/London|London,51.51,-0.13;Birmingham,52.49,-1.89;Manchester,53.48,-2.24;Bradford,53.80,-1.76;Leicester,52.64,-1.13;Glasgow,55.86,-4.25
+United States|NorthAmerica||America/New_York|New York,40.71,-74.01;Washington DC,38.91,-77.04;Detroit,42.33,-83.05,America/Detroit;Chicago,41.88,-87.63,America/Chicago;Houston,29.76,-95.37,America/Chicago;Dallas,32.78,-96.80,America/Chicago;Los Angeles,34.05,-118.24,America/Los_Angeles;Minneapolis,44.98,-93.27,America/Chicago
+Uzbekistan|MuslimWorldLeague|H|Asia/Tashkent|Tashkent,41.30,69.24
+Yemen|UmmAlQura||Asia/Aden|Sanaa,15.37,44.19;Aden,12.79,45.02`.split('\n').map(l=>{const[c,m,h,z,t]=l.split('|');return{c,cities:t.split(';').map(x=>{const[n,a,o,tz]=x.split(',');return{id:c+'/'+n,n,c,lat:+a,lon:+o,tz:tz||z,m,h:!!h}})}});
+const CITY=Object.fromEntries(PLACES.flatMap(g=>g.cities.map(c=>[c.id,c])));
+const METH={MuslimWorldLeague:'Muslim World League',UmmAlQura:'Umm al-Qura, Makkah',Egyptian:'Egyptian Survey Authority',Karachi:'Karachi (18° Fajr and Isha)',Dubai:'Dubai',Kuwait:'Kuwait',Qatar:'Qatar',MoonsightingCommittee:'Moonsighting Committee',NorthAmerica:'North America (ISNA)',Singapore:'Singapore',Tehran:'Tehran',Turkey:'Turkey (Diyanet)'};
+const PR=[['fajr','Fajr','الفجر'],['sunrise','Sunrise','الشروق'],['dhuhr','Dhuhr','الظهر'],['asr','Asr','العصر'],['maghrib','Maghrib','المغرب'],['isha','Isha','العشاء']],FIVE=PR.filter(x=>x[0]!=='sunrise');
+const zone={'Asia/Calcutta':'Asia/Kolkata'}[Intl.DateTimeFormat().resolvedOptions().timeZone]||Intl.DateTimeFormat().resolvedOptions().timeZone;
+const guess=Object.values(CITY).find(c=>c.tz===zone)?.id||'';
+const clean=o=>{o=o&&typeof o==='object'?o:{};const n=(v,a,b,d)=>{v=parseFloat(v);return v>=a&&v<=b?v:d};
+  return{city:o.city==='own'||CITY[o.city]?o.city:'',lat:n(o.lat,-90,90,null),lon:n(o.lon,-180,180,null),tz:String(o.tz||''),method:METH[o.method]?o.method:'auto',asr:['shafi','hanafi'].includes(o.asr)?o.asr:'auto',
+  adj:Object.fromEntries(FIVE.map(([k])=>[k,Math.round(n(o.adj?.[k],-60,60,0))])),who:Object.fromEntries(FIVE.map(([k])=>[k,o.who?.[k]!==false])),before:[5,10,15,30].includes(+o.before)?+o.before:0,loud:o.loud!==false,vol:n(o.vol,10,100,100),awake:!!o.awake,lock:o.lock!==false}};
+let P;try{P=clean(JSON.parse(store('prayer-settings')))}catch(x){P=clean()}
+const okTz=z=>{try{new Intl.DateTimeFormat('en',{timeZone:z});return !!z}catch(x){return false}};
+const place=()=>{if(P.city==='own')return P.lat!=null&&P.lon!=null&&okTz(P.tz)?{n:'Your location',c:'',lat:P.lat,lon:P.lon,tz:P.tz,m:'MuslimWorldLeague',h:false}:null;return CITY[P.city||guess]||null};
+const dayIn=(tz,t)=>{const o={};for(const x of new Intl.DateTimeFormat('en-CA-u-ca-gregory-nu-latn',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(t))o[x.type]=x.value;return`${o.year}-${o.month}-${o.day}`};
+function prayers(k,c){
+  const A=window.adhan,m=P.method==='auto'?c.m:P.method,q=A.CalculationMethod[m](),co=new A.Coordinates(c.lat,c.lon);
+  q.madhab=(P.asr==='auto'?c.h:P.asr==='hanafi')?A.Madhab.Hanafi:A.Madhab.Shafi;
+  q.highLatitudeRule=A.HighLatitudeRule.recommended(co);q.polarCircleResolution=A.PolarCircleResolution.AqrabYaum;
+  for(const[f]of FIVE)q.adjustments[f]=P.adj[f];
+  if(m==='UmmAlQura'&&hij(k).m===9)q.adjustments.isha+=30;
+  const t=new A.PrayerTimes(co,date(k),q);return PR.map(([id,n,a])=>({id,n,a,k,t:t[id]}));
+}
+const hour=(t,tz)=>{const o={};for(const x of new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(t))o[x.type]=+x.value;return o.hour+o.minute/60};
+let sunSig='';
+function sun(c,now){
+  const W=$('sky').clientWidth,s=sig+W;if(!W||s===sunSig)return;sunSig=s;
+  const H=$('sky').clientHeight,L=two.slice(0,6),noon=hour(L[2].t,c.tz),X=h=>h/24*W,Y=h=>H*.55-Math.cos((h-noon)/12*Math.PI)*H*.36;
+  if(isNaN(noon))return;
+  let d='';for(let i=0;i<=96;i++)d+=(i?'L':'M')+X(i/4).toFixed(1)+' '+Y(i/4).toFixed(1);
+  const hz=Y(hour(L[1].t,c.tz)),h=hour(now,c.tz),up=h>=hour(L[1].t,c.tz)&&h<hour(L[4].t,c.tz);
+  $('sky').innerHTML=`<rect width="${W}" height="${hz}" fill="url(#g)"/><rect y="${hz}" width="${W}" height="${H-hz}" fill="#17153a"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>`+
+  `<circle cx="${X(h)}" cy="${Y(h)}" r="${up?22:15}" fill="${up?'#ffd27a':'#f4efe2'}"/>`+(up?`<circle cx="${X(h)}" cy="${Y(h)}" r="34" fill="#ffd27a" fill-opacity=".28"/>`:'')+
+  L.map((p,i)=>{const q=hour(p.t,c.tz);if(isNaN(q))return'';const x=X(q),y=Y(q),l=i<2,m=i===2,far=x>W-64,near=x<64;
+    return `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#17153a" stroke-width="2"/><text x="${m?x:(l&&!near)||far?x-13:x+13}" y="${m?y-(Math.abs(h-q)<1.4?40:14):y+(l?-6:5)}" text-anchor="${m?'middle':(l&&!near)||far?'end':'start'}">${p.n}</text>`}).join('');
+}
+function table(c,k,tf){
+  let h='',d=k;for(let i=0;i<30;i++,d=add(d,1)){const x=hij(d),e=ev(d);h+=`<tr${i?'':' class="on"'}><th scope="row" class="name">${fmt(d,{weekday:'short',day:'numeric',month:'short'})}<small>${x.d} ${HM[x.m-1]}${e?' · '+e:''}</small></th>${prayers(d,c).map(p=>`<td>${isNaN(p.t)?'–':tf(p.t)}</td>`).join('')}</tr>`}
+  $('rows').innerHTML=h;
+}
+let sig='',last=Date.now(),two=[];
+function pray(force){
+  const c=place(),now=Date.now();
+  if(!window.adhan){$('nextp').textContent='Prayer times could not load. Check your connection and reopen this page.';return}
+  if(!c){$('nextp').textContent='Choose your city to see prayer times';$('where').textContent='';$('times').textContent='';two=[];last=now;return}
+  const k=dayIn(c.tz,now),g=k+Math.floor(now/60000);
+  if(force||g!==sig){sig=g;
+    two=[...prayers(k,c),...prayers(add(k,1),c)];const nx=two.find(x=>x.id!=='sunrise'&&+x.t>now),tf=t=>t.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',timeZone:c.tz});
+    const left=nx?Math.ceil((nx.t-now)/60000):0,h=Math.floor(left/60);
+    $('nextp').textContent=nx?`${nx.n} in ${h?h+' h ':''}${left%60} min`:'Prayer times';
+    $('where').textContent=c.n+(c.c?', '+c.c:'')+(P.city?'':' (a guess from your time zone, choose your city below)');
+    $('times').innerHTML=two.slice(0,6).map(x=>`<div class="${nx===x?'next':+x.t<=now?'past':''}"><b>${x.n}<span class="ar" lang="ar">${x.a}</span></b><time>${isNaN(x.t)?'–':tf(x.t)}</time></div>`).join('');table(c,k,tf);
+  }
+  sun(c,now);
+  const ev=[];for(const x of two)if(P.who[x.id]){ev.push({t:+x.t,x});if(P.before)ev.push({t:x.t-P.before*60000,x,b:P.before})}
+  for(const e of ev)if(e.t>last&&e.t<=now&&now-e.t<180000)ring(e);
+  last=now;
+}
+// sound
+let level=null,ac=null,src=null,bufs={},pid='';
+const idb=()=>new Promise((y,n)=>{const q=indexedDB.open('prayer-adhan',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)});
+const idbDo=async(mode,f)=>{const d=await idb();return new Promise((y,n)=>{const t=d.transaction('a',mode),q=f(t.objectStore('a'));t.oncomplete=()=>{y(q.result);d.close()};t.onerror=()=>n(t.error)})};
+const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.onstatechange=arm;if(ac.state!=='running')ac.resume().catch(()=>{});arm()}catch(x){}};
+// lets iPhones play this even with the ring switch on silent, where Safari supports it
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(x){}
+// a barely audible loop: phones let a page that is playing audio carry on behind the lock screen
+let ka=null;
+function keep(){
+  if(!P.loud||!P.lock){ka?.pause();return}
+  if(!ka){const n=8000*10,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+    w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,16000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++)b.setInt16(44+i*2,Math.round(12*Math.sin(2*Math.PI*50*i/8000)),true);
+    ka=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));ka.loop=true}
+  if(ka.paused)ka.play().then(()=>{try{navigator.mediaSession.metadata=new MediaMetadata({title:'Prayer alarm is on',artist:'Prayer times and adhan'})}catch(x){}}).catch(()=>{});
+}
+function arm(){const on=ac?.state==='running',b=$('arm');b.className=P.loud&&!on?'need':'';
+  b.textContent=!P.loud?'Prayer sound is off. Turn it on in the settings below.':on?(bufs.main||bufs.fajr?'Adhan is ready. Keep this page open and your volume up.':'Loud alarm is ready. Add an adhan recording below to hear the adhan.'):'Tap here to turn on the prayer sound'}
+$('arm').onclick=()=>{if(P.loud){wake();keep()}};
+let wl=null;async function awake(){const m=t=>{$('p-aw').textContent=t;$('p-aw').hidden=!t};
+  if(!P.awake){try{await wl?.release()}catch(x){}wl=null;return m('')}
+  if(document.hidden||wl&&!wl.released)return;
+  try{wl=await navigator.wakeLock.request('screen');m('The screen will stay on.')}catch(x){m('This browser would not allow it. Set your screen to stay on in your device settings.')}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P.awake)awake()});
+const hush=()=>{try{src?.stop()}catch(x){}src=null};
+async function sound(id,early){
+  hush();wake();if(!ac)return false;
+  if(ac.state!=='running')await Promise.race([ac.resume().catch(()=>{}),new Promise(y=>setTimeout(y,600))]);
+  if(ac.state!=='running')return false;
+  const b=early?null:(id==='fajr'&&bufs.fajr)||bufs.main,lim=ac.createDynamicsCompressor(),g=ac.createGain();
+  lim.threshold.value=-6;lim.ratio.value=20;lim.attack.value=.002;level=ac.createGain();level.gain.value=P.vol/100;
+  g.gain.value=b?boost(b):1;src=ac.createBufferSource();src.buffer=b||bells();src.connect(g).connect(lim).connect(level).connect(ac.destination);
+  if(!b)src.loop=true;src.start();
+  // the adhan and the alarm both last 30 seconds at most, the adhan fading out
+  const end=ac.currentTime+(early?4.8:30);src.stop(end);if(b&&b.duration>30){g.gain.setValueAtTime(g.gain.value,end-2);g.gain.linearRampToValueAtTime(0,end)}
+  try{navigator.vibrate?.(early?[400,200,400]:[800,300,800,300,800,300,800])}catch(x){}
+  return true;
+}
+// quiet recordings are raised to a loud, even level
+const boost=b=>{const d=b.getChannelData(0);let q=0,n=0;for(let i=0;i<d.length;i+=50){q+=d[i]*d[i];n++}const v=Math.sqrt(q/n);return v>0?Math.max(1,Math.min(8,.3/v)):1};
+let bellBuf=null;
+function bells(){
+  if(bellBuf)return bellBuf;const R=ac.sampleRate,b=ac.createBuffer(1,R*2.4,R),d=b.getChannelData(0);
+  [[0,784],[.28,988],[.56,1175],[1.0,784],[1.28,988],[1.56,1175]].forEach(([t,f])=>{for(let i=0;i<R*.25;i++){const x=i/R,e=Math.min(1,x/.005,(.25-x)/.02);let v=0;for(const[h,a]of[[1,1],[2,.6],[3,.5],[4,.25]])v+=a*Math.sin(2*Math.PI*f*h*x);d[Math.floor(t*R)+i]+=Math.max(-1,Math.min(1,v))*.9*e}});
+  return bellBuf=b;
+}
+async function loadAdhan(){
+  try{for(const k of['main','fajr']){const f=await idbDo('readonly',s=>s.get(k));if(f){const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;bufs[k]=await new C(1,1,44100).decodeAudioData(f.slice(0))}}}catch(x){}
+  files();
+}
+function files(t){arm();$('p-fs').textContent=t||(bufs.main||bufs.fajr?`${bufs.main?'Your adhan is ready.':''} ${bufs.fajr?'Your Fajr adhan is ready.':''} Saved on this device only.`.trim():'Without a recording, a loud alarm plays for 30 seconds. An adhan plays for its first 30 seconds. Recordings stay on this device.');$('p-rm').hidden=!(bufs.main||bufs.fajr)}
+const pick=k=>async v=>{const f=v.target.files[0];if(!f)return;files('Reading your recording…');
+  try{const a=await f.arrayBuffer();wake();const b=await ac.decodeAudioData(a.slice(0));bufs[k]=b;try{await idbDo('readwrite',s=>s.put(a,k));files()}catch(x){files('Ready for now, but this browser could not keep it for next time.')}}
+  catch(x){files('That file could not be read. Try an MP3 or WAV recording.')}v.target.value=''};
+$('p-file').onchange=pick('main');$('p-filef').onchange=pick('fajr');
+$('p-rm').onclick=async()=>{hush();try{await idbDo('readwrite',s=>s.clear());bufs={};files()}catch(x){files('The recordings could not be removed. Try again.')}};
+let bellEarly=false;
+async function ring(e){
+  pid=e.x?.id||'';bellEarly=!!e.b;show(e.b?`${e.x.n} is in ${e.b} minutes`:`Time for ${e.x.n} ${e.x.a}`,!e.b);
+  if(P.loud&&!await sound(pid,bellEarly))$('bp').hidden=false;
+}
+function show(t,big){$('bt').textContent=t;$('bell').className=big?'big':'';$('bp').hidden=true;$('bell').hidden=false;document.title=t}
+$('bp').onclick=async()=>{if(await sound(pid,bellEarly))$('bp').hidden=true};
+$('bx').onclick=()=>{hush();$('bell').hidden=true;document.title='Prayer times and adhan'};
+$('p-test').onclick=()=>{pid='';bellEarly=false;show('Test alarm',true);sound('')};
+document.addEventListener('pointerdown',()=>{if(P.loud){wake();keep()}});
+// settings
+$('p-city').innerHTML='<option value="">Choose your city</option><option value="own">Another place (enter coordinates)</option>'+PLACES.map(g=>`<optgroup label="${g.c}">${g.cities.map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</optgroup>`).join('');
+$('p-method').innerHTML='<option value="auto"></option>'+Object.entries(METH).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+$('p-adj').innerHTML=FIVE.map(([k,n])=>`<label>${n}<input type="number" id="p-adj-${k}" min="-60" max="60" step="1"></label>`).join('');
+$('p-who').innerHTML='<div class="trio" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+FIVE.map(([k,n])=>`<label class="ck"><input type="checkbox" id="p-who-${k}">${n}</label>`).join('')+'</div>';
+function form(){
+  $('p-city').value=P.city;$('p-own').hidden=P.city!=='own';$('p-lat').value=P.lat??'';$('p-lon').value=P.lon??'';$('p-tz').value=P.tz;
+  $('p-method').options[0].textContent='Usual for this country ('+METH[place()?.m||'MuslimWorldLeague']+')';$('p-method').value=P.method;$('p-asr').value=P.asr;
+  for(const[k]of FIVE){$('p-adj-'+k).value=P.adj[k];$('p-who-'+k).checked=P.who[k]}
+  $('p-before').value=P.before;$('p-sound').checked=P.loud;$('p-vol').value=P.vol;$('p-awake').checked=P.awake;$('p-lock').checked=P.lock;
+}
+let pcol=null,pbusy=false,pdirty=false;
+async function psave(){pdirty=true;if(pbusy||!pcol)return;pbusy=true;try{while(pdirty){pdirty=false;await pcol.doc('prayer').set({...P})}}catch(x){pdirty=true;setTimeout(psave,8000)}pbusy=false}
+$('pf').addEventListener('change',v=>{const i=v.target.id;if(/^p-(file|span)/.test(i))return;
+  if(i==='p-city'&&v.target.value==='own'&&!P.tz)$('p-tz').value=zone;
+  P=clean({city:$('p-city').value,lat:$('p-lat').value,lon:$('p-lon').value,tz:$('p-tz').value.trim(),method:$('p-method').value,asr:$('p-asr').value,adj:Object.fromEntries(FIVE.map(([k])=>[k,$('p-adj-'+k).value])),who:Object.fromEntries(FIVE.map(([k])=>[k,$('p-who-'+k).checked])),before:$('p-before').value,loud:$('p-sound').checked,vol:$('p-vol').value,awake:$('p-awake').checked,lock:$('p-lock').checked});
+  if(P.loud)wake();keep();if(level)level.gain.value=P.vol/100;awake();store('prayer-settings',JSON.stringify(P));form();pray(true);psave()});
+async function pstart(db,id){
+  try{if(db&&id){const c=db.collection('data/users/'+id+'/lists/settings'),s=await c.doc('prayer').get();
+    if(s.exists){P=clean(s.data());store('prayer-settings',JSON.stringify(P))}pcol=c}}catch(x){}
+  $('pf').disabled=false;form();pray(true);arm();awake();
+}
+// calendar file
+function ics(n){
+  const c=place(),z=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Prayer times//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Prayer times'],st=z(Date.now());
+  const alarm=(m,t)=>L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t,'TRIGGER:'+(m?`-PT${m}M`:'PT0S'),'END:VALARM');
+  if(c&&window.adhan){let k=dayIn(c.tz,Date.now());for(let i=0;i<n;i++,k=add(k,1))for(const x of prayers(k,c))if(P.who[x.id]&&!isNaN(x.t)&&+x.t>Date.now()){
+    L.push('BEGIN:VEVENT',`UID:${k}-${x.id}@prayer-times-app`,'DTSTAMP:'+st,'DTSTART:'+z(x.t),'DTEND:'+z(+x.t+600000),`SUMMARY:${x.n} prayer`,'LOCATION:'+c.n,'TRANSP:TRANSPARENT');
+    alarm(0,`Time for ${x.n}`);if(P.before)alarm(P.before,`${x.n} in ${P.before} minutes`);L.push('END:VEVENT')}}
+  return L.concat('END:VCALENDAR','').join('\r\n');
+}
+$('p-ics').onclick=$('p-ics2').onclick=async()=>{const m=t=>{$('p-is').textContent=t;$('ph').textContent=t};
+  if(!place())return m('Choose your city first.');if(!P.city)return m('Choose your city in the settings below first, so the alarms are not based on a guess.');
+  try{const d=await claude.use('downloads');if(!d)return m('Saving files is not available in this view. Open this page on claude.ai, signed in.');
+    await d.save({filename:'prayer-times.ics',data:new Blob([ics(+$('p-span').value)],{type:'text/calendar'})});m('Saved. Now open the file prayer-times.ics on your phone and add all events. Until you do, your phone will not beep.')}
+  catch(x){m('The file was not saved. Press the button to try again.')}};
+form();files();loadAdhan();
+const ro=new ResizeObserver(()=>{sunSig='';const c=place();if(c&&two.length)sun(c,Date.now())});ro.observe($('sky'));
+setInterval(()=>{clock();pray()},1000);clock();pray(true);
+(async()=>{let db,id;try{let u;[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);id=u&&await u.id()}catch(x){}pstart(db,id)})();
+}</script></body></html>
